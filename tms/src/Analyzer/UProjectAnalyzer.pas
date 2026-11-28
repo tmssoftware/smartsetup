@@ -30,7 +30,7 @@ type
     function PackageSupportsCppBuilder(const dv: TIDEName; const dp: TPlatform; const Project: TProjectDefinition; const Package: TPackage): boolean;
     procedure Validate(const Projects: TProjectDefinitionList);
     class function GetPackagesFolder(const Config: TConfigDefinition; const ProjectNaming: string; const PackageCache: TPackageCache;
-       const AppFolder: string; const exts: TArray<string>; const Packages: TListOfPackages; const IsExe: boolean; const PackageFolders: TPackageFolders; const OutPackagesPath: TList<string>): string; static;
+       const AppFolder: string; const exts: TArray<string>; const Packages: TListOfPackages; const IsExe: boolean; const PackageFolders: TPackageFolders; const OutPackagesPath: TList<string>; const AllowEmpty: boolean): string; static;
     procedure AnalyzeProjectsToInclude(const Projects: TProjectDefinitionList);
     procedure AddInstalled(const Dict: TDictionary<string, boolean>);
     function FindMissingWeakDependencies(const dv: TIDEName;
@@ -44,7 +44,7 @@ type
     class function FolderInPackageFolder(const Config: TConfigDefinition; const ProjectNaming, StartFolder: string;
       const PackageFolders: TPackageFolders): boolean; static;
     class function LocatePackagesFolder(const Config: TConfigDefinition; const Project: TProjectDefinition;
-      const PackageCache: TPackageCache; const OutPackagesPath: TList<string>): string; overload; static;
+      const PackageCache: TPackageCache; const OutPackagesPath: TList<string>; const AllowEmpty: boolean): string; overload; static;
 
   public
     constructor Create(const aConfig: TConfigDefinition; const aProjectList: TProjectList; const aFileHasher: TFileHasher);
@@ -56,7 +56,7 @@ type
     property BuildInfo: TBuildInfo read FBuildInfo;
     property ProjectFinder: THashSet<string> read FProjectFinder;
 
-    class function LocatePackagesFolder(const Config: TConfigDefinition; const Project: TProjectDefinition; const OutPackagesPath: TList<string>): string; overload; static;
+    class function LocatePackagesFolder(const Config: TConfigDefinition; const Project: TProjectDefinition; const OutPackagesPath: TList<string>; const AllowEmpty: boolean): string; overload; static;
   end;
 
 implementation
@@ -208,7 +208,7 @@ begin
 end;
 
 
-class function TProjectAnalyzer.GetPackagesFolder(const Config: TConfigDefinition; const ProjectNaming: string; const PackageCache: TPackageCache; const AppFolder: string; const exts: TArray<string>; const Packages: TListOfPackages; const IsExe: boolean; const PackageFolders: TPackageFolders; const OutPackagesPath: TList<string>): string;
+class function TProjectAnalyzer.GetPackagesFolder(const Config: TConfigDefinition; const ProjectNaming: string; const PackageCache: TPackageCache; const AppFolder: string; const exts: TArray<string>; const Packages: TListOfPackages; const IsExe: boolean; const PackageFolders: TPackageFolders; const OutPackagesPath: TList<string>; const AllowEmpty: boolean): string;
 begin
   Result := '';
   var Pkgs := PackageCache.GetFiles(AppFolder, exts);
@@ -239,13 +239,14 @@ begin
     end;
   end;
 
-  if Result = '' then raise Exception.Create('Can''t find any packages in the project ' + AppFolder);
+  if (Result = '') and not AllowEmpty then raise Exception.Create('Can''t find any packages in the project ' + AppFolder);
 
 end;
 
-class function TProjectAnalyzer.LocatePackagesFolder(const Config: TConfigDefinition; const Project: TProjectDefinition; const PackageCache: TPackageCache; const OutPackagesPath: TList<string>): string;
+class function TProjectAnalyzer.LocatePackagesFolder(const Config: TConfigDefinition; const Project: TProjectDefinition; const PackageCache: TPackageCache; const OutPackagesPath: TList<string>; const AllowEmpty: boolean): string;
 begin
   var PackagesFolder :=  TPath.GetDirectoryName(Project.FullPath);
+
   if Project.RootPackageFolder <> '' then
   begin
     PackagesFolder := TPath.GetFullPath(TPath.Combine(PackagesFolder, Project.RootPackageFolder));
@@ -253,14 +254,14 @@ begin
       then raise Exception.Create('The base package folder can''t be outside the root folder of the project. Current base package folder is: "' + PackagesFolder + '" and the root folder is "' + Project.RootFolder + '"');
   end;
 
-  Result := GetPackagesFolder(Config, Project.Naming, PackageCache, PackagesFolder, Project.FileNameExtension, Project.Packages, Project.IsExe, Project.PackageFolders, OutPackagesPath);
+  Result := GetPackagesFolder(Config, Project.Naming, PackageCache, PackagesFolder, Project.FileNameExtension, Project.Packages, Project.IsExe, Project.PackageFolders, OutPackagesPath, AllowEmpty);
 end;
 
-class function TProjectAnalyzer.LocatePackagesFolder(const Config: TConfigDefinition; const Project: TProjectDefinition; const OutPackagesPath: TList<string>): string;
+class function TProjectAnalyzer.LocatePackagesFolder(const Config: TConfigDefinition; const Project: TProjectDefinition; const OutPackagesPath: TList<string>; const AllowEmpty: boolean): string;
 begin
   var PackageCache: TPackageCache := TPackageCache.Create;
   try
-    Result := LocatePackagesFolder(Config, Project, PackageCache, OutPackagesPath);
+    Result := LocatePackagesFolder(Config, Project, PackageCache, OutPackagesPath, AllowEmpty);
   finally
     PackageCache.Free;
   end;
@@ -282,7 +283,7 @@ begin
   var PackageCache := TPackageCache.Create;
   try
     BuildInfo.CurrentProject.SourceCodeHash := FileHasher.GenerateSourceCodeHash(PackageCache, Project);
-    BuildInfo.CurrentProject.BasePackagesFolder := LocatePackagesFolder(Config, Project, PackageCache, nil);
+    BuildInfo.CurrentProject.BasePackagesFolder := LocatePackagesFolder(Config, Project, PackageCache, nil, false);
     var DepsCompiled := DependenciesRebuilt(Config, Project);
 
     AnalyzePackages(PackageCache, Project, DepsCompiled, BuildInfo.CurrentProject.BasePackagesFolder);

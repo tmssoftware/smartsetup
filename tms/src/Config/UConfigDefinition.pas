@@ -296,8 +296,8 @@ type
     function IsExcluded(const ProductId: String): boolean;
     function IsExcludedWithCommandLine(const ProductId: String): boolean;
     function IsExcludedWithConfig(const ProductId: String): boolean;
-    function IsIncluded(const ProductId: String): boolean; overload;
-    function IsIncluded(const ProductId, Mask: String): boolean; overload;
+    function IsIncluded(const ProductId: String; const IgnoreExcluded: boolean = false): boolean; overload;
+    function IsIncluded(const ProductId, Mask: String; const IgnoreExcluded: boolean = false): boolean; overload;
     procedure GetAllCfgDefines(const ProductId: string; out AddDefines, RemoveDefines: TArray<string>);
     function GetDefinesOnlyForProject(const ProductId: string): TArray<string>;
     procedure SetCmdExcludedProjects(const Excluded: TArray<string>);
@@ -650,9 +650,9 @@ begin
 end;
 
 
-function TConfigDefinition.IsIncluded(const ProductId: String): boolean;
+function TConfigDefinition.IsIncluded(const ProductId: String; const IgnoreExcluded: boolean): boolean;
 begin
-  if IsExcluded(ProductId) then
+  if not IgnoreExcluded and IsExcluded(ProductId) then
       Exit(False);
 
   if IncludedComponents.Count = 0 then
@@ -664,14 +664,14 @@ begin
       Exit(True);
 end;
 
-function TConfigDefinition.IsIncluded(const ProductId, Mask: String): boolean;
+function TConfigDefinition.IsIncluded(const ProductId, Mask: String; const IgnoreExcluded: boolean): boolean;
 begin
   //For tms update, we will come with an empty mask here if the user didn't set one (just run "tms update")
   //We will then use the included products.
-  if Mask = '' then exit(IsIncluded(ProductId));
+  if Mask = '' then exit(IsIncluded(ProductId, IgnoreExcluded));
 
   if not MatchesMask(ProductId, Mask) then exit(false);
-  if IsExcluded(ProductId) then Exit(False);
+  if not IgnoreExcluded and IsExcluded(ProductId) then Exit(False);
 
   //We don't check included products when using masks
    Exit(true);

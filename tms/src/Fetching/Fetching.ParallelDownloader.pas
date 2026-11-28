@@ -152,8 +152,9 @@ class procedure TParallelDownloader.ExtractFile(const Folders: IBuildFolders; co
   const DownloadFormat: TDownloadFormat; const ProductId: string; const Version: TLenientVersion; const Server: string);
 begin
     var ProductsTempFolder := Folders.ProductsTempFolder;
-    var FileName := TDownloadFileName.GenerateFileName(ProductId, Version);
-    var ExtractFolder := CombinePath(ProductsTempFolder, FileName);
+    //var FileName := TDownloadFileName.GenerateFileName(ProductId, Version);
+    //var ExtractFolder := CombinePath(ProductsTempFolder, FileName);
+    var ExtractFolder := CombinePath(ProductsTempFolder, GuidToStringN(TGUID.NewGuid)); //using the actual name can get too long
     if TDirectory.Exists(ExtractFolder) then
       TDirectory.Delete(ExtractFolder, True);
 

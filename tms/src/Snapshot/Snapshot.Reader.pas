@@ -93,11 +93,14 @@ begin
   inherited Create(aParent);
   FProducts := aProducts;
   ContainsArrays := true;
-  ClearArrayValues := procedure begin FProducts.Clear;end;
+  ClearArrayValues := procedure begin FProducts.Clear; ChildSections.Clear; end;
 
   ChildSectionAction :=
     function(Name: string; ErrorInfo: TErrorInfo): TSection
     begin
+      for var Existing in FProducts do
+        if SameText(Existing.Id, Name) then raise Exception.Create('Repeated product in snapshot: "' + Name + '". ' + ErrorInfo.ToString);
+
       var Product := TProductStatus.Create;
       Products.Add(Product);
       Product.Id := Name;

@@ -85,6 +85,7 @@ begin
   Logger.Trace('Looking up installed products matching ' + ProductVersion.IdMask);
   var Found := False;
   for var InstalledProduct in InstalledProducts do
+  begin
     if Config.IsIncluded(InstalledProduct.ProductId, ProductVersion.IdMask) then
     begin
       Found := True;
@@ -102,14 +103,19 @@ begin
       Logger.Trace(Format('Product %s:%s to be analyzed', [InstalledProduct.ProductId, InstalledProduct.Version.ToString]));
     end else
     begin
-      var Msg := Config.ExcludedMsg(InstalledProduct.ProductId, 'Ignoring %s');
-      if Msg <> '' then Logger.Trace(Msg);
+      if Config.IsIncluded(InstalledProduct.ProductId, ProductVersion.IdMask, true) and Config.IsExcluded(InstalledProduct.ProductId) then
+      begin
+        var Msg := Config.ExcludedMsg(InstalledProduct.ProductId, 'Ignoring %s');
+        if Msg <> '' then Logger.Info(Msg);
+       Found := true;
+      end;
     end;
+  end;
 
   if not Found and not FAlreadyHandledProducts.Contains(ProductVersion.IdMask) then
   begin
     var ErrorMessage := Format('Could not find any products matching %s', [ProductVersion.IdMask]);
-    var Msg := Config.ExcludedMsg(ProductVersion.IdMask, 'The product %s is excluded');
+    var Msg := Config.ExcludedMsg(ProductVersion.IdMask, 'The product %s was selected to be installed, but was excluded');
     if Msg <> '' then ErrorMessage := Msg;
 
     raise Exception.Create(ErrorMessage);
@@ -128,6 +134,7 @@ begin
   if Repo <> nil then
   begin
     for var RepoProduct in Repo.Products do
+    begin
       if Config.IsIncluded(RepoProduct.Id, ProductVersion.IdMask) then
       begin
         // Ignore products that are not licensed unless the ProductIdMask is exactly the product name
@@ -164,15 +171,20 @@ begin
         Logger.Info(Format('Found %s in repository', [RepoProduct.Id]));
       end else
       begin
-        var Msg := Config.ExcludedMsg(RepoProduct.Id, 'Ignoring %s');
-        if Msg <> '' then Logger.Trace(Msg);
+        if Config.IsIncluded(RepoProduct.Id, ProductVersion.IdMask, true) and Config.IsExcluded(RepoProduct.Id) then
+        begin
+          var Msg := Config.ExcludedMsg(RepoProduct.Id, 'Ignoring %s');
+          if Msg <> '' then Logger.Info(Msg);
+          Found := true;
+        end;
       end;
+    end;
   end;
 
   if not Found and (ProductVersion.IdMask <> TRepositoryManager.TMSSetupProductId) and not FAlreadyHandledProducts.Contains(ProductVersion.IdMask) then
   begin
     var ErrorMessage := Format('Could not find any products matching %s', [ProductVersion.IdMask]);
-    var Msg := Config.ExcludedMsg(ProductVersion.IdMask, 'The product %s is excluded');
+    var Msg := Config.ExcludedMsg(ProductVersion.IdMask, 'The product %s was selected to be installed, but was excluded');
     if Msg <> '' then ErrorMessage := Msg;
 
     if FIgnoreMissing then

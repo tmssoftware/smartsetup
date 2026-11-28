@@ -18,6 +18,8 @@ type
     destructor Destroy; override;
 
     function ProductInBackupList(const ProductId: string; const ProductVersion: TLenientVersion; out BackupIndex: integer): boolean;
+    function FindProductInBackupList(const ProductId: string; out ProductStatus: TProductStatus): boolean;
+
   end;
 
 /// <summary>Loads the products in FileName, a backup zip or a snapshot (.yaml) file.
@@ -26,7 +28,10 @@ procedure LoadBackup(const FileName: string; const Backup: TBackupData);
 
 implementation
 uses
-  System.IOUtils, System.Zip, Snapshot.Reader, Downloads.FileNameManager, UGenericDecompressor, Deget.CoreTypes;
+  System.IOUtils, System.Zip, System.Generics.Defaults, Snapshot.Reader, Downloads.FileNameManager, UGenericDecompressor, Deget.CoreTypes;
+
+const
+  BackupServerId = '*backup*';
 
 procedure LoadSnapshotFromZip(const zip: TZipFile; const idx: integer; const Products: TList<TProductStatus>; const DisplayFileName: string);
 begin
@@ -77,7 +82,7 @@ begin
             var NewProduct := Backup.Products.Last;
             NewProduct.Id := ProductId;
             NewProduct.Version := ProductVersion;
-            NewProduct.Server := '*backup*';
+            NewProduct.Server := BackupServerId;
             Backup.NameToProductMap.Add(ProductId, NewProduct);
           end
           else
@@ -131,8 +136,8 @@ constructor TBackupData.Create;
 begin
   inherited;
   Products := TObjectList<TProductStatus>.Create;
-  NameToIndexMap := TDictionary<string, integer>.Create;
-  NameToProductMap := TDictionary<string, TProductStatus>.Create;
+  NameToIndexMap := TDictionary<string, integer>.Create(TIStringComparer.Ordinal);
+  NameToProductMap := TDictionary<string, TProductStatus>.Create(TIStringComparer.Ordinal);
 end;
 
 destructor TBackupData.Destroy;
@@ -141,6 +146,19 @@ begin
   NameToIndexMap.Free;
   Products.Free;
   inherited;
+end;
+
+function TBackupData.FindProductInBackupList(const ProductId: string; out ProductStatus: TProductStatus): boolean;
+begin
+  for var Product in Products do
+  begin
+    if SameText(Product.Id, ProductId) then
+    begin
+      ProductStatus := Product;
+      exit(true);
+    end;
+  end;
+  Result := false;
 end;
 
 function TBackupData.ProductInBackupList(const ProductId: string;

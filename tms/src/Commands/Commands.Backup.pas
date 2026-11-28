@@ -84,7 +84,7 @@ begin
     var FullZipFileName := TPath.Combine(Config.Folders.TempBackupFolder, 'as-installed', ZipFileName);
     var ListOfPackageFolders := TList<string>.Create;
     try
-      TProjectAnalyzer.LocatePackagesFolder(Config, Product.Project, ListOfPackageFolders);
+      TProjectAnalyzer.LocatePackagesFolder(Config, Product.Project, ListOfPackageFolders, true); //a package that autogenerates the packages will not have any package folder if it didn't create them yet.
       var AllPackageBinFolders := GetAllPackageBinFolders(ListOfPackageFolders);
       try
         TDirectory_CreateDirectory(TPath.GetDirectoryName(FullZipFileName));
