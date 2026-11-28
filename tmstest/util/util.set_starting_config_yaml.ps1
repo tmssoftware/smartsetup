@@ -1,6 +1,7 @@
 $Global:BaseDelphiVersion = "37.0" #Delphi 13. Update someday for Delphi 14.
 $Global:PreviousDelphiVersionId = "delphi12"
 $Global:CurrentDelphiVersionId = "delphi13"
+$Global:CurrentDelphiCEVersionId = "delphi13"
 
 $Global:AllDelphiVersionIDs = @(
     $Global:PreviousDelphiVersionId,

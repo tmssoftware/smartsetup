@@ -1143,6 +1143,12 @@ begin
   Result := RelKey.StartsWith('Known IDE Packages', true);
 end;
 
+function IsAdbPathValue(const RelKey, ValueName: string): boolean;
+begin
+  //"PlatformSDKs\AndroidSDKxx_xxbit.sdk" -> SDKAdbPath
+  Result := RelKey.StartsWith('PlatformSDKs\', true) and SameText(ValueName, 'SDKAdbPath');
+end;
+
 // Copies all values and subkeys from Src into Dst. RelKey is the path of Src relative to the root we are copying,
 // and it is used to decide which values to filter.
 procedure CopyRegTree(const Src, Dst: HKEY; const RelKey: string; const IDEName: TIDEName);
@@ -1179,6 +1185,23 @@ begin
       continue;
     end;
 
+    if IsAdbPathValue(RelKey, Name) and ((ValueType = REG_SZ) or (ValueType = REG_EXPAND_SZ)) then
+    begin
+      //The Android platform package (needed to compile Android) starts adb.exe when it loads, to look for devices.
+      //adb leaves a server process running that inherits our handles, and that can deadlock
+      //a caller reading our output (e.g. "$result = tms install"). adb is only needed for deploying
+      //and debugging, not for compiling or packaging, so we break its path in the temporary registry branch.
+      //We point it to a file that doesn't exist instead of clearing it: an empty value could make bds
+      //fall back to <SDK>\platform-tools\adb.exe. The folder stays the same, in case anything is derived from it.
+      var AdbPath := '';
+      if DataLen >= SizeOf(Char) then SetString(AdbPath, PChar(Data), DataLen div SizeOf(Char));
+      AdbPath := AdbPath.TrimRight([#0]);
+      var DisabledAdbPath := TPath.Combine(TPath.GetDirectoryName(AdbPath), 'adb-disabled-by-tmssmartsetup.exe');
+      CheckReg(RegSetValueEx(Dst, PChar(Name), 0, ValueType, PChar(DisabledAdbPath), (Length(DisabledAdbPath) + 1) * SizeOf(Char)),
+        'writing registry value ' + Name + ' in', RelKey);
+      continue;
+    end;
+
     CheckReg(RegSetValueEx(Dst, PChar(Name), 0, ValueType, PByte(Data), DataLen), 'writing registry value ' + Name + ' in', RelKey);
   end;
 
@@ -1211,7 +1234,8 @@ begin
   //some ide packages, like parnassus, can cause crashes when running in batch mode.
   //some others like the welcome screen and getit, will just slow down the loading.
   //When bds is called with -r and the key doesn't exist in HKCU, it copies it from HKLM.
-  //So we do that copy ourselves before calling bds, but disabling the non essential "Known IDE Packages".
+  //So we do that copy ourselves before calling bds, but disabling the non essential "Known IDE Packages",
+  //and clearing the adb path of the Android SDKs.
 
   var SrcKey := DelphiRegistryRoot[IDEName]; //e.g. Software\Embarcadero\BDS\37.0
   var DstKey := TPath.GetDirectoryName(TPath.GetDirectoryName(SrcKey)) + '\' + RegEntry + '\' + TPath.GetFileName(SrcKey);
@@ -1219,20 +1243,37 @@ begin
   //Remove leftovers from failed compilations.
   RegDeleteKey(HKEY_CURRENT_USER, DstKey);
 
-  var Src: HKEY;
+  var SrcHKLM: HKEY;
   //bds is a 32-bit app, so its HKLM keys are in the 32-bit view (WOW6432Node).
-  CheckReg(RegOpenKeyEx(HKEY_LOCAL_MACHINE, PChar(SrcKey), 0, KEY_READ or KEY_WOW64_32KEY, Src), 'opening registry key', 'HKLM\' + SrcKey);
+  CheckReg(RegOpenKeyEx(HKEY_LOCAL_MACHINE, PChar(SrcKey), 0, KEY_READ or KEY_WOW64_32KEY, SrcHKLM), 'opening registry key', 'HKLM\' + SrcKey);
   try
     var Dst: HKEY;
     CheckReg(RegCreateKeyEx(HKEY_CURRENT_USER, PChar(DstKey), 0, nil, REG_OPTION_NON_VOLATILE, KEY_WRITE, nil, Dst, nil), 'creating registry key', 'HKCU\' + DstKey);
     try
-      CopyRegTree(Src, Dst, '', IDEName);
+      CopyRegTree(SrcHKLM, Dst, '', IDEName);
     finally
       RegCloseKey(Dst);
     end;
   finally
-    RegCloseKey(Src);
+    RegCloseKey(SrcHKLM);
   end;
+
+  // Copy also PlatformSDKs. Delphi doesn't copy it, and if we don't, it will search for android sdks at the default locations.
+  var SrcPlatformsSDKs: HKEY;
+  //bds is a 32-bit app, so its HKLM keys are in the 32-bit view (WOW6432Node).
+  CheckReg(RegOpenKeyEx(HKEY_CURRENT_USER, PChar(SrcKey + '\PlatformSDKs'), 0, KEY_READ, SrcPlatformsSDKs), 'opening registry key', 'HKLM\' + SrcKey);
+  try
+    var Dst: HKEY;
+    CheckReg(RegCreateKeyEx(HKEY_CURRENT_USER, PChar(DstKey + '\PlatformSDKs'), 0, nil, REG_OPTION_NON_VOLATILE, KEY_WRITE, nil, Dst, nil), 'creating registry key', 'HKCU\' + DstKey);
+    try
+      CopyRegTree(SrcPlatformsSDKs, Dst, '', IDEName);
+    finally
+      RegCloseKey(Dst);
+    end;
+  finally
+    RegCloseKey(SrcPlatformsSDKs);
+  end;
+
 end;
 
 procedure TBdsCompiler.DoCompile(const ProjectFile: string;

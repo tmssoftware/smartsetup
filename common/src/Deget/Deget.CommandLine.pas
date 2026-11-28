@@ -260,6 +260,31 @@ begin
   end;
 end;
 
+type
+  TStartupInfoExW = record
+    StartupInfo: TStartupInfoW;
+    lpAttributeList: Pointer;
+  end;
+
+const
+  PROC_THREAD_ATTRIBUTE_HANDLE_LIST = $00020002;
+
+//Own declarations: Winapi.Windows doesn't declare STARTUPINFOEX, and its UpdateProcThreadAttribute takes lpReturnSize as var, while it must be nil.
+function InitProcThreadAttributeList(lpAttributeList: Pointer; dwAttributeCount, dwFlags: DWORD; var lpSize: NativeUInt): BOOL;
+  stdcall; external kernel32 name 'InitializeProcThreadAttributeList';
+function UpdateProcThreadAttr(lpAttributeList: Pointer; dwFlags: DWORD; Attribute: NativeUInt; lpValue: Pointer;
+  cbSize: NativeUInt; lpPreviousValue: Pointer; lpReturnSize: Pointer): BOOL;
+  stdcall; external kernel32 name 'UpdateProcThreadAttribute';
+procedure DeleteProcThreadAttrList(lpAttributeList: Pointer);
+  stdcall; external kernel32 name 'DeleteProcThreadAttributeList';
+
+function IsInheritableHandle(const H: THandle): Boolean;
+var
+  Flags: DWORD;
+begin
+  Result := (H <> 0) and (H <> INVALID_HANDLE_VALUE) and GetHandleInformation(H, Flags) and (Flags and HANDLE_FLAG_INHERIT <> 0);
+end;
+
 function KillProcessTree(const Job, Process: THandle): Boolean;
 begin
   Result := (Job <> 0) and TerminateJobObject(Job, ERROR_CANCELLED);
@@ -270,7 +295,12 @@ class function TCommandLine.InternalExecute(const CommandLine: string;
   const WorkingDirectory: string; CallbackProc: TStringProc; const Env: TArray<string> = nil; IsCanceledFunc: TFunc<Boolean> = nil): Integer;
 var
   SA: TSecurityAttributes;
-  SI: TStartupInfo;
+  SIEx: TStartupInfoExW;
+  InheritedHandles: array[0..1] of THandle;
+  InheritedHandleCount: Integer;
+  AttrList: TBytes;
+  AttrListSize: NativeUInt;
+  AttrListInitialized: Boolean;
   PI: TProcessInformation;
   StdOutPipeRead, StdOutPipeWrite: THandle;
   Handle: Boolean;
@@ -328,16 +358,50 @@ begin
   SA.lpSecurityDescriptor := nil;
   if not CreatePipe(StdOutPipeRead, StdOutPipeWrite, @SA, 0) then
     RaiseLastOSError;
+  AttrListInitialized := false;
   try
-    FillChar(SI, SizeOf(SI), 0);
+    //Our end of the pipe must never reach a child.
+    SetHandleInformation(StdOutPipeRead, HANDLE_FLAG_INHERIT, 0);
+
+    FillChar(SIEx, SizeOf(SIEx), 0);
     FillChar(PI, SizeOf(PI), 0);
 
-    SI.cb := SizeOf(SI);
-    SI.dwFlags := STARTF_USESHOWWINDOW or STARTF_USESTDHANDLES;
-    SI.wShowWindow := SW_HIDE;
-    SI.hStdInput := GetStdHandle(STD_INPUT_HANDLE); // don't redirect stdin
-    SI.hStdOutput := StdOutPipeWrite;
-    SI.hStdError := StdOutPipeWrite;
+    SIEx.StartupInfo.cb := SizeOf(SIEx);
+    SIEx.StartupInfo.dwFlags := STARTF_USESHOWWINDOW or STARTF_USESTDHANDLES;
+    SIEx.StartupInfo.wShowWindow := SW_HIDE;
+    SIEx.StartupInfo.hStdInput := GetStdHandle(STD_INPUT_HANDLE); // don't redirect stdin
+    SIEx.StartupInfo.hStdOutput := StdOutPipeWrite;
+    SIEx.StartupInfo.hStdError := StdOutPipeWrite;
+
+    //Only let the child inherit the handles it needs, not every inheritable handle we have.
+    //Otherwise it gets our own stdout/stderr too (e.g. the pipe of PowerShell in "$result = tms install"), and if it
+    //starts a process that stays running (like the adb server started by bds), that process keeps the pipe open and
+    //the caller waits forever for it to close, even after we exited.
+    //A non inheritable stdin wasn't passed before either: the child got a handle value that was invalid for it.
+    //A console stdin is never in the list: the child gets the console anyway, and Windows 7 uses pseudo-handles
+    //for consoles, which it rejects in the list with ERROR_INVALID_PARAMETER.
+    InheritedHandles[0] := StdOutPipeWrite;
+    InheritedHandleCount := 1;
+    if IsInheritableHandle(SIEx.StartupInfo.hStdInput) and (GetFileType(SIEx.StartupInfo.hStdInput) <> FILE_TYPE_CHAR) then
+    begin
+      InheritedHandles[1] := SIEx.StartupInfo.hStdInput;
+      InheritedHandleCount := 2;
+    end;
+
+    AttrListSize := 0;
+    //Asking for the size fails with ERROR_INSUFFICIENT_BUFFER. Any other failure is a real error.
+    if not InitProcThreadAttributeList(nil, 1, 0, AttrListSize) and (GetLastError <> ERROR_INSUFFICIENT_BUFFER) then
+      RaiseLastOSError;
+    if AttrListSize = 0 then
+      raise Exception.Create('Could not get the size of the process attribute list.');
+    SetLength(AttrList, AttrListSize);
+    if not InitProcThreadAttributeList(@AttrList[0], 1, 0, AttrListSize) then
+      RaiseLastOSError;
+    AttrListInitialized := true;
+    if not UpdateProcThreadAttr(@AttrList[0], 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, @InheritedHandles[0],
+      InheritedHandleCount * SizeOf(THandle), nil, nil) then
+      RaiseLastOSError;
+    SIEx.lpAttributeList := @AttrList[0];
 
     //Everything the child launches goes into this job, so a cancel can kill the whole tree and not only the direct child.
     //If we die without cleaning up, closing the job kills the tree too.
@@ -347,9 +411,10 @@ begin
       //No CREATE_NEW_PROCESS_GROUP: in the cli, the child gets the user's Ctrl-C too, and can start stopping by itself before we kill it.
       //CREATE_SUSPENDED: the child can't launch anything before it is in the job.
       Handle := CreateProcess(nil, PChar(LocalCommandLine), nil, nil, True,
-        NORMAL_PRIORITY_CLASS or CREATE_UNICODE_ENVIRONMENT or CREATE_SUSPENDED,
-        PEnvironment, PChar(LocalWorkingDir), SI, PI);
+        NORMAL_PRIORITY_CLASS or CREATE_UNICODE_ENVIRONMENT or CREATE_SUSPENDED or EXTENDED_STARTUPINFO_PRESENT,
+        PEnvironment, PChar(LocalWorkingDir), SIEx.StartupInfo, PI);
       CloseHandle(StdOutPipeWrite);
+      StdOutPipeWrite := 0;
       if not Handle then
         RaiseLastOSError;
 
@@ -403,6 +468,8 @@ begin
       end;
     end;
   finally
+    if AttrListInitialized then DeleteProcThreadAttrList(@AttrList[0]);
+    if StdOutPipeWrite <> 0 then CloseHandle(StdOutPipeWrite); //only if we failed before CreateProcess.
     CloseHandle(StdOutPipeRead);
   end;
 end;

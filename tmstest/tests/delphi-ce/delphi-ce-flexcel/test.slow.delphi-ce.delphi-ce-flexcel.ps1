@@ -4,11 +4,11 @@
 . test.setup
 tmscredentials
 tms server-enable community
+tms config-write -p:"configuration for all products:advanced options:keep parallel folders = false"
 
 $result = tms install tms.flexcel.vcl -test-delphi-ce
 Test-CommandOk { $result } "*Rad Studio CE detected. Disabling multithreaded compilation.*"
 
-tms config-write -p:"configuration for all products:advanced options:keep parallel folders = false"
 Test-BuildResultCounts $result 0 0 1
 
 #check that the bpls were created
