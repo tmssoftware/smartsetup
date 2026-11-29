@@ -25,6 +25,8 @@ object MainForm: TMainForm
     Align = alClient
     BevelOuter = bvNone
     TabOrder = 0
+    ExplicitWidth = 961
+    ExplicitHeight = 433
     object LogSplitter: TSplitter
       Left = 0
       Top = 318
@@ -48,20 +50,23 @@ object MainForm: TMainForm
       MultiLine = True
       TabOrder = 0
       TabPosition = tpBottom
+      ExplicitWidth = 961
+      ExplicitHeight = 286
       object tsProducts: TTabSheet
         Caption = 'Products'
         object TopPanel: TPanel
           Left = 0
           Top = 0
-          Width = 963
+          Width = 955
           Height = 35
           Align = alTop
           BevelEdges = [beBottom]
           BevelKind = bkFlat
           BevelOuter = bvNone
           TabOrder = 0
+          ExplicitWidth = 945
           DesignSize = (
-            963
+            955
             33)
           object lbServer: TLabel
             Left = 819
@@ -104,6 +109,7 @@ object MainForm: TMainForm
             Anchors = [akTop, akRight]
             TabOrder = 1
             OnChange = cbServerChange
+            ExplicitLeft = 850
           end
           object cbAllOrInstalled: TComboBox
             Left = 247
@@ -123,17 +129,19 @@ object MainForm: TMainForm
         object PanelProd: TPanel
           Left = 0
           Top = 35
-          Width = 963
-          Height = 255
+          Width = 955
+          Height = 242
           Align = alClient
           BevelEdges = [beLeft]
           BevelKind = bkFlat
           BevelOuter = bvNone
           TabOrder = 1
+          ExplicitWidth = 945
+          ExplicitHeight = 210
           object Splitter1: TSplitter
             Left = 690
             Top = 0
-            Height = 255
+            Height = 242
             MinSize = 1
             ResizeStyle = rsUpdate
             ExplicitLeft = 681
@@ -142,40 +150,46 @@ object MainForm: TMainForm
           object DetailsPanel: TPanel
             Left = 693
             Top = 0
-            Width = 268
-            Height = 255
+            Width = 260
+            Height = 242
             Align = alClient
             BevelEdges = [beLeft]
             BevelKind = bkFlat
             BevelOuter = bvNone
             TabOrder = 0
+            ExplicitWidth = 250
+            ExplicitHeight = 210
             object CardPanelDetails: TCardPanel
               Left = 0
               Top = 0
-              Width = 266
-              Height = 255
+              Width = 258
+              Height = 242
               Align = alClient
               ActiveCard = CardNoProducts
               Caption = 'CardPanelDetails'
               Color = clWindow
               ParentBackground = False
               TabOrder = 0
+              ExplicitWidth = 248
+              ExplicitHeight = 210
               object CardNoProducts: TCard
                 Left = 1
                 Top = 1
-                Width = 264
-                Height = 253
+                Width = 256
+                Height = 240
                 Caption = 'No Products'
                 CardIndex = 0
                 Color = clWindow
                 ParentBackground = False
                 TabOrder = 2
+                ExplicitWidth = 246
+                ExplicitHeight = 208
                 object Label1: TLabel
                   AlignWithMargins = True
                   Left = 3
                   Top = 32
-                  Width = 258
-                  Height = 197
+                  Width = 250
+                  Height = 184
                   Align = alClient
                   Caption = 'Select one or multiple products on the left to install them'
                   ShowAccelChar = False
@@ -187,7 +201,7 @@ object MainForm: TMainForm
                   AlignWithMargins = True
                   Left = 3
                   Top = 6
-                  Width = 258
+                  Width = 250
                   Height = 20
                   Margins.Top = 6
                   Align = alTop
@@ -207,8 +221,8 @@ object MainForm: TMainForm
                 object lnkSmartSetup: TLabel
                   AlignWithMargins = True
                   Left = 3
-                  Top = 235
-                  Width = 258
+                  Top = 222
+                  Width = 250
                   Height = 15
                   Cursor = crHandPoint
                   Hint = 'https://www.smartsetup.org'
@@ -227,18 +241,21 @@ object MainForm: TMainForm
                   OnClick = LinkClick
                   ExplicitLeft = 6
                   ExplicitTop = 66
+                  ExplicitWidth = 258
                 end
               end
               object CardOneProduct: TCard
                 Left = 1
                 Top = 1
-                Width = 264
-                Height = 253
+                Width = 256
+                Height = 240
                 Caption = 'One Product'
                 CardIndex = 1
                 Color = clWindow
                 ParentBackground = False
                 TabOrder = 0
+                ExplicitWidth = 264
+                ExplicitHeight = 253
                 object OneProdProductName: TLabel
                   AlignWithMargins = True
                   Left = 3
@@ -343,7 +360,7 @@ object MainForm: TMainForm
                         AlignWithMargins = True
                         Left = 3
                         Top = 3
-                        Width = 238
+                        Width = 3
                         Height = 15
                         Align = alTop
                         Constraints.MaxHeight = 200
@@ -355,7 +372,6 @@ object MainForm: TMainForm
                         ParentFont = False
                         ShowAccelChar = False
                         WordWrap = True
-                        ExplicitWidth = 3
                       end
                       object OneProdUrl: TLabel
                         AlignWithMargins = True
@@ -454,7 +470,7 @@ object MainForm: TMainForm
                       AlignWithMargins = True
                       Left = 3
                       Top = 3
-                      Width = 238
+                      Width = 67
                       Height = 15
                       Align = alTop
                       Caption = 'Not installed'
@@ -467,7 +483,6 @@ object MainForm: TMainForm
                       ParentFont = False
                       ShowAccelChar = False
                       WordWrap = True
-                      ExplicitWidth = 67
                     end
                     object OneProdInstalledPlats: TRichEdit
                       AlignWithMargins = True
@@ -492,10 +507,10 @@ object MainForm: TMainForm
                 end
                 object BtnInfoSwitch: TButton
                   AlignWithMargins = True
-                  Left = 247
+                  Left = 239
                   Top = 30
                   Width = 14
-                  Height = 186
+                  Height = 173
                   Hint = 'Show where this component is installed'
                   Margins.Top = 0
                   Margins.Bottom = 0
@@ -505,18 +520,22 @@ object MainForm: TMainForm
                   ShowHint = True
                   TabOrder = 2
                   OnClick = BtnInfoSwitchClick
+                  ExplicitLeft = 247
+                  ExplicitHeight = 186
                 end
               end
               object CardMultipleProducts: TCard
                 Left = 1
                 Top = 1
-                Width = 264
-                Height = 253
+                Width = 256
+                Height = 240
                 Caption = 'Multiple Products'
                 CardIndex = 2
                 Color = clWindow
                 ParentBackground = False
                 TabOrder = 1
+                ExplicitWidth = 264
+                ExplicitHeight = 253
                 object MulProdProductNames: TLabel
                   AlignWithMargins = True
                   Left = 3
@@ -593,13 +612,15 @@ object MainForm: TMainForm
               object CardDetailsError: TCard
                 Left = 1
                 Top = 1
-                Width = 264
-                Height = 253
+                Width = 256
+                Height = 240
                 Caption = 'Error'
                 CardIndex = 3
                 Color = clWindow
                 ParentBackground = False
                 TabOrder = 3
+                ExplicitWidth = 264
+                ExplicitHeight = 253
                 object DetailsError: TLabel
                   AlignWithMargins = True
                   Left = 3
@@ -629,7 +650,7 @@ object MainForm: TMainForm
             Left = 0
             Top = 0
             Width = 690
-            Height = 255
+            Height = 242
             Align = alLeft
             BorderStyle = bsNone
             Columns = <
@@ -710,6 +731,8 @@ object MainForm: TMainForm
       Align = alBottom
       BevelOuter = bvNone
       TabOrder = 1
+      ExplicitTop = 298
+      ExplicitWidth = 961
       object lbLog: TControlList
         Left = 0
         Top = 0
@@ -728,6 +751,7 @@ object MainForm: TMainForm
         TabOrder = 0
         OnBeforeDrawItem = lbLogBeforeDrawItem
         OnItemDblClick = acLogDetailsExecute
+        ExplicitWidth = 961
         object lblError: TLabel
           AlignWithMargins = True
           Left = 76
@@ -843,6 +867,8 @@ object MainForm: TMainForm
       end>
     OnClick = StatusBarClick
     OnResize = StatusBarResize
+    ExplicitTop = 507
+    ExplicitWidth = 955
   end
   object ProgressPanel: TPanel
     Left = 0
@@ -852,6 +878,8 @@ object MainForm: TMainForm
     Align = alBottom
     BevelOuter = bvNone
     TabOrder = 2
+    ExplicitTop = 480
+    ExplicitWidth = 961
     object btnCancel: TSpeedButton
       Left = 914
       Top = 0
@@ -871,6 +899,7 @@ object MainForm: TMainForm
       Align = alClient
       Smooth = True
       TabOrder = 0
+      ExplicitWidth = 904
     end
   end
   object PanelToolbar: TPanel
@@ -883,6 +912,7 @@ object MainForm: TMainForm
     Caption = 'PanelToolbar'
     ShowCaption = False
     TabOrder = 3
+    ExplicitWidth = 961
     object ConfigToolBar: TToolBar
       Left = 907
       Top = 0
@@ -890,10 +920,11 @@ object MainForm: TMainForm
       Height = 47
       Align = alRight
       ButtonHeight = 46
-      ButtonWidth = 60
+      ButtonWidth = 66
       Images = ToolbarImageList
       ShowCaptions = True
       TabOrder = 0
+      ExplicitLeft = 897
       object btnConfigure: TToolButton
         Left = 0
         Top = 0
@@ -915,6 +946,7 @@ object MainForm: TMainForm
       Images = ToolbarImageList
       ShowCaptions = True
       TabOrder = 1
+      ExplicitWidth = 897
       object btnInstall: TToolButton
         Left = 0
         Top = 0
@@ -6225,7 +6257,7 @@ object MainForm: TMainForm
           item
             Image.Data = {
               89504E470D0A1A0A0000000D4948445200000040000000400806000000AA6971
-              DE000004B169545874584D4C3A636F6D2E61646F62652E786D7000000000003C
+              DE0000053E69545874584D4C3A636F6D2E61646F62652E786D7000000000003C
               3F787061636B657420626567696E3D22EFBBBF222069643D2257354D304D7043
               656869487A7265537A4E54637A6B633964223F3E0A3C783A786D706D65746120
               786D6C6E733A783D2261646F62653A6E733A6D6574612F2220783A786D70746B
@@ -6233,65 +6265,68 @@ object MainForm: TMainForm
               6E733A7264663D22687474703A2F2F7777772E77332E6F72672F313939392F30
               322F32322D7264662D73796E7461782D6E7323223E0A20203C7264663A446573
               6372697074696F6E207264663A61626F75743D22220A20202020786D6C6E733A
-              746966663D22687474703A2F2F6E732E61646F62652E636F6D2F746966662F31
-              2E302F220A20202020786D6C6E733A657869663D22687474703A2F2F6E732E61
-              646F62652E636F6D2F657869662F312E302F220A20202020786D6C6E733A7068
-              6F746F73686F703D22687474703A2F2F6E732E61646F62652E636F6D2F70686F
-              746F73686F702F312E302F220A20202020786D6C6E733A786D703D2268747470
+              657869663D22687474703A2F2F6E732E61646F62652E636F6D2F657869662F31
+              2E302F220A20202020786D6C6E733A70686F746F73686F703D22687474703A2F
+              2F6E732E61646F62652E636F6D2F70686F746F73686F702F312E302F220A2020
+              2020786D6C6E733A746966663D22687474703A2F2F6E732E61646F62652E636F
+              6D2F746966662F312E302F220A20202020786D6C6E733A786D703D2268747470
               3A2F2F6E732E61646F62652E636F6D2F7861702F312E302F220A20202020786D
               6C6E733A786D704D4D3D22687474703A2F2F6E732E61646F62652E636F6D2F78
               61702F312E302F6D6D2F220A20202020786D6C6E733A73744576743D22687474
               703A2F2F6E732E61646F62652E636F6D2F7861702F312E302F73547970652F52
-              65736F757263654576656E7423220A202020746966663A496D6167654C656E67
-              74683D223634220A202020746966663A496D61676557696474683D223634220A
-              202020746966663A5265736F6C7574696F6E556E69743D2232220A2020207469
-              66663A585265736F6C7574696F6E3D2239362F31220A202020746966663A5952
-              65736F6C7574696F6E3D2239362F31220A202020657869663A506978656C5844
-              696D656E73696F6E3D223634220A202020657869663A506978656C5944696D65
-              6E73696F6E3D223634220A202020657869663A436F6C6F7253706163653D2231
-              220A20202070686F746F73686F703A436F6C6F724D6F64653D2233220A202020
-              70686F746F73686F703A49434350726F66696C653D2273524742204945433631
-              3936362D322E31220A202020786D703A4D6F64696679446174653D2232303236
-              2D31312D32395431383A34313A35322D30333A3030220A202020786D703A4D65
-              746164617461446174653D22323032362D31312D32395431383A34313A35322D
+              65736F757263654576656E7423220A202020657869663A436F6C6F7253706163
+              653D2231220A202020657869663A506978656C5844696D656E73696F6E3D2236
+              34220A202020657869663A506978656C5944696D656E73696F6E3D223634220A
+              20202070686F746F73686F703A436F6C6F724D6F64653D2233220A2020207068
+              6F746F73686F703A49434350726F66696C653D22735247422049454336313936
+              362D322E31220A202020746966663A496D6167654C656E6774683D223634220A
+              202020746966663A496D61676557696474683D223634220A202020746966663A
+              5265736F6C7574696F6E556E69743D2232220A202020746966663A585265736F
+              6C7574696F6E3D2239362F31220A202020746966663A595265736F6C7574696F
+              6E3D2239362F31220A202020786D703A4D65746164617461446174653D223230
+              32362D31312D32395431393A31383A30372D30333A3030220A202020786D703A
+              4D6F64696679446174653D22323032362D31312D32395431393A31383A30372D
               30333A3030223E0A2020203C786D704D4D3A486973746F72793E0A202020203C
-              7264663A5365713E0A20202020203C7264663A6C690A20202020202073744576
-              743A616374696F6E3D2270726F6475636564220A20202020202073744576743A
+              7264663A5365713E0A20202020203C7264663A6C690A202020202020786D704D
+              4D3A616374696F6E3D2270726F6475636564220A202020202020786D704D4D3A
               736F6674776172654167656E743D22416666696E6974792050686F746F203220
-              322E362E35220A20202020202073744576743A7768656E3D22323032362D3131
-              2D32395431383A34313A35322D30333A3030222F3E0A202020203C2F7264663A
-              5365713E0A2020203C2F786D704D4D3A486973746F72793E0A20203C2F726466
-              3A4465736372697074696F6E3E0A203C2F7264663A5244463E0A3C2F783A786D
-              706D6574613E0A3C3F787061636B657420656E643D2272223F3E6F3785370000
-              018169434350735247422049454336313936362D322E31000028917591CF2B44
-              5114C73F66881851280B6AD2B042839AD858CCE457613133CA60F3E6CD2F353F
-              5EEFCDA4C956D94E5162E3D782BF80ADB2568A48C95A96C4063DE799A99964CE
-              EDDCF3B9DF7BCFE9DE73C1164CAA29A3D60DA97456F74F799D8BA12567FD0B4D
-              74D3410F758A6A687381C92055EDE38E1A2BDE0C58B5AA9FFBD79A225143859A
-              06E17155D3B3C2D3C2B36B59CDE26DE17635A144844F85FB75B9A0F0ADA5878B
-              FC6C71BCC85F16EB41BF0F6CADC2CE7805872B584DE829617939AE5432A796EE
-              63BDC4114D2F0424F6887761E0670A2F4E6698C0878721C664F630C03083B2A2
-              4ABEFB377F9E8CE4AA326BE4D159254E822CFDA2E6A47A54624CF4A88C2479AB
-              FF7FFB6AC446868BD51D5EA87B32CDB75EA8DF82EF82697E1E9AE6F711D81FE1
-              225DCECF1CC0E8BBE885B2E6DA87960D38BB2C6BE11D38DF84CE074DD1955FC9
-              2E6E8BC5E0F5049A43D0760D8DCBC59E95F639BE87E0BA7CD515ECEE419F9C6F
-              59F901798967EE93803BC5000000097048597300000EC400000EC401952B0E1B
-              000001DC49444154789CED993B4EC34014450F88824F4B15F032A0090B408245
-              44AE880415BB208202243E8DC52240823E34B00C071AEA080A2428C6024188A2
-              C07D169F7B4ACBBEEFCDF5F8F9CD0C18638C31C618638C31C698FFC544ED118B
-              7206580216814675F50EE80137E4D9439DE9D46340514E00EB400B58056687DC
-              D9072E8153E08C3C7B8E4E2DDE80A25C06F680E6984F76816DF2EC5A9FD41BB1
-              0614651BD807A6BEA8F0046C9167C7BAA4DE3319254C51768043BE3E78AA678F
-              28CA1D4D5283C4CC80F4E60FC5AAED8899A037207DF3577CEFCD7FC613D054D7
-              04ED2790AAFD1EFAC15369EE563164A86BC03AE357FB715801D694826A035A62
-              BDF018BAE9943ABC7B604EA6F9397D609E3C7B54882967C012F183A78AB1AC12
-              531AB028D41AC5824A48694063F42D3F2F565C27F84B501A7027D4AA2D96D280
-              9E506B14B72A21A50137A45F54347D40D60EEB0C483B399732BDE15CA87A00D0
-              17C153B15E780CB50167A49560145DE05C29E8E5B0520CA04A704BAE0B9B11FB
-              83318D50DAB9E908153BE4D98950EF95E84DD10DE080EF6D8A6E460D1EA25BE1
-              34139AA4E2352E5DD2371F3678A8F760648DB7839161CBE63E7041FAD59DFF8D
-              83918F14E534693DBFC0FBA3B15BE05AD9E418638C31C618638C31C61833C80B
-              D7CB62DCE0E3F16B0000000049454E44AE426082}
+              322E362E35220A202020202020786D704D4D3A7768656E3D22323032362D3131
+              2D32395431383A34313A35322D30333A3030222F3E0A20202020203C7264663A
+              6C690A20202020202073744576743A616374696F6E3D2270726F647563656422
+              0A20202020202073744576743A736F6674776172654167656E743D2241666669
+              6E6974792050686F746F203220322E362E35220A20202020202073744576743A
+              7768656E3D22323032362D31312D32395431393A31383A30372D30333A303022
+              2F3E0A202020203C2F7264663A5365713E0A2020203C2F786D704D4D3A486973
+              746F72793E0A20203C2F7264663A4465736372697074696F6E3E0A203C2F7264
+              663A5244463E0A3C2F783A786D706D6574613E0A3C3F787061636B657420656E
+              643D2272223F3E53C42C21000001816943435073524742204945433631393636
+              2D322E31000028917591CF2B445114C73F334364308A64414D1A56688C9AD858
+              CCC450588C51069B99677EA8F9F17A6F24D92ADB294A6CFC5AF017B055D64A11
+              2959CB92D8303DE799A99964CEEDDCF3B9DF7BCFE9DE73C11A4A2969BDC60DE9
+              4C4E0B067CCEF9F082B3EE153B5DB4D38C2BA2E8EAF4EC7888AAF6798FC58CB7
+              FD66ADEAE7FE35FB724C57C0522F3CAAA85A4E7842786A2DA79ABC23DCA62423
+              CBC267C27D9A5C50F8CED4A3457E313951E46F93B550D00FD6166167A282A315
+              AC24B5B4B0BC1C573AB5AA94EE63BEA43196999B95D82DDE894E90003E9C4C32
+              861F2F838CC8ECA51F0F03B2A24ABEFB377F86ACE42A32ABACA3B142822439FA
+              445D95EA318971D1633252AC9BFDFFDB573D3EE429566FF441EDB361BCF740DD
+              3614F286F17564188563B03DC165A69C9F3D84E10FD1F365CD75008E4D38BF2A
+              6BD15DB8D8828E4735A2457E259BB8351E87B753680A43EB0D342C167B56DAE7
+              E401421BF255D7B0B70FBD72DEB1F40393B167FA44E5F2DB0000000970485973
+              00000EC400000EC401952B0E1B000001BA49444154789CEDD83D4E024118C6F1
+              BF1F100A6F6048A86C5188D7A08078014EA085A516DA61E309F6022A05F70025
+              B1A232D97802280CC6C4E29D4D4425CE2E6B76D0E7D732FBCEEEB3B3ECBE0322
+              2222F25F6D147D024B45F11650017681265073BF3C0143E01978A15B7D5B659A
+              F002B00BDF035A4007D8074A9F46BD020FC01D3000265983D8CE7EA6BFA60D9C
+              0275A0BC644C093874633AC015709365B2B05640149F0017C04ECA2367C019DD
+              EA75DA29C308C0967D1B88487FF18919D005FA691E87CD8C93E56D0F5BF6592F
+              1E77ECA9ABE5ADF800ECEEB7B0E7795575A0E56A7A293E007BD57558FE879746
+              197B942ABE078410C02EF6AACBCB81ABE92584009A7C7DCFAFA204347C078710
+              40ADC89A210450A81002782AB26608010CB16FFBBCBC0223DFC12104F08C3536
+              79B97735BD8410C00BD6D5CD73A83507FAAEA697E203B0EFF60130CEA1DA1818
+              AC632F30C15ADAD90A35A640CFD5F21646379888E263E092F44DD114385FDF76
+              F8A3283EE2E70D91C41C5BF63DBAD5DB2CD385B823D4071EB10EB18D7DDB7FB7
+              2576EFC6DA965846E1AD80C4E2A66883C54DD111396D8A8A8888888888888888
+              88888888888888C85FF70ECF605572A0239FD00000000049454E44AE426082}
           end>
       end>
     Left = 112

@@ -1074,10 +1074,6 @@ end;
 procedure TMainForm.FormDestroy(Sender: TObject);
 begin
   GUI.Free;
-  // GUI.Free calls StopBusy, and the animators' Start/Stop only queue closures that capture them.
-  // Run those queued stops now, while the animators, OverlayIcon and the form are still alive,
-  // so they don't run later on freed objects.
-  while CheckSynchronize do ;
   WorkingAnimator.Free;
   TaskbarAnimator.Free;
   InstallAnimator.Free;
