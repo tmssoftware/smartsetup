@@ -133,6 +133,8 @@ type
     OneProdDocs: TLabel;
     ProdDocsMenu: TPopupMenu;
     CopyDocsMenu: TMenuItem;
+    TaskbarImageCollection: TImageCollection;
+    TaskbarImageList: TVirtualImageList;
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
@@ -212,12 +214,14 @@ type
     OverCaption: Boolean;
     LogDetailsForm: TLogDetailsForm;
     WorkingAnimator: TTextAnimator;
+    TaskbarAnimator: TImageAnimator;
     InstallAnimator: TImageAnimator;
     UninstallAnimator: TImageAnimator;
     BuildAnimator: TImageAnimator;
     RefreshAnimator: TImageAnimator;
     BackupAnimator: TImageAnimator;
     RestoreAnimator: TImageAnimator;
+    OverlayIcon: TObjectList<TIcon>;
     TaskbarList: ITaskbarList3;
     DetailsUpdatePending: Boolean;
     DisabledToolbarImageList: TImageList;
@@ -257,6 +261,9 @@ type
     procedure ShowLastError(const RevIndex: integer; const ExtraMsg: string);
     function GetProductUrl(Product: TGUIProduct): string;
     function GetDocumentationUrl(Product: TGUIProduct): string;
+    procedure StartBusy;
+    procedure StopBusy;
+    procedure LoadTaskbarIcons;
   public
     procedure InitiateAction; override;
     procedure ProductsUpdatedEvent(Products: TGUIProductList);
@@ -897,8 +904,39 @@ begin
   Result := nil;
 end;
 
+procedure TMainForm.StartBusy;
+begin
+  WorkingAnimator.Start;
+  TaskbarAnimator.Start;
+end;
+
+procedure TMainForm.StopBusy;
+begin
+  try
+    WorkingAnimator.Stop;
+  except
+    //nothing, we couldn't stop
+  end;
+  try
+    TaskbarAnimator.Stop;
+  except
+    //nothing, we couldn't stop
+  end;
+end;
+
+procedure TMainForm.LoadTaskbarIcons;
+begin
+  OverlayIcon := TObjectList<TIcon>.Create;
+  for var i := 0 to TaskbarImageList.Count - 1 do
+  begin
+    OverlayIcon.Add(TIcon.Create);
+    TaskbarImageList.GetIcon(i, OverlayIcon[i]);
+  end;
+end;
+
 procedure TMainForm.FormCreate(Sender: TObject);
 begin
+  LoadTaskbarIcons;
   SortColumn := ColStatus;  // sort by status by default
   DisabledToolbarImageList := TImageList.Create(Self);
   DisabledToolbarImageList.ColorDepth := cd32Bit;
@@ -920,6 +958,27 @@ begin
     procedure (Value: string)
     begin
       StatusBar.Panels[StatusActivity].Text := Value;
+    end);
+
+  //animating the taskbar overlay looks nice but I am not sure it won't use resources.
+  //In some tests here after a while windows starts drawing a blue dot instead, but that might be caused
+  //by other apps. In any case, to be safe, we won't animate this one. The interval is big so we don't change it.
+  TaskbarAnimator := TImageAnimator.Create(500000, 'busy', 'none',
+    procedure (ImageIndex: Integer)
+    begin
+      if (TaskbarList = nil) or (OverlayIcon = nil) or (OverlayIcon.Count = 0) then exit;
+      if (ImageIndex >= OverlayIcon.Count) or (ImageIndex < 0) or (OverlayIcon[ImageIndex] = nil)
+        then TaskbarList.SetOverlayIcon(Handle, 0, '')
+        else
+        begin
+          TaskbarList.SetOverlayIcon(Handle, OverlayIcon[ImageIndex].Handle, 'Working');
+        end;
+    end,
+    function (ImageName: string): Integer
+    begin
+      if ImageName = 'none' then exit(TaskbarImageList.Count);
+
+      Result := TaskbarImageList.GetIndexByName(ImageName);
     end);
 
   InstallAnimator := TImageAnimator.Create(50, 'install', acInstall.ImageName,
@@ -995,8 +1054,8 @@ begin
   GUI.OnRunFinish := RunFinishEvent;
   GUI.OnNewVersionDetected := NewVersionDetectedEvent;
   GUI.OnRunnerCreated := RunnerCreatedEvent;
-  GUI.StartWorking := WorkingAnimator.Start;
-  GUI.StopWorking := WorkingAnimator.Stop;
+  GUI.StartWorking := StartBusy;
+  GUI.StopWorking := StopBusy;
 
   ShowInfo;
 
@@ -1015,7 +1074,12 @@ end;
 procedure TMainForm.FormDestroy(Sender: TObject);
 begin
   GUI.Free;
+  // GUI.Free calls StopBusy, and the animators' Start/Stop only queue closures that capture them.
+  // Run those queued stops now, while the animators, OverlayIcon and the form are still alive,
+  // so they don't run later on freed objects.
+  while CheckSynchronize do ;
   WorkingAnimator.Free;
+  TaskbarAnimator.Free;
   InstallAnimator.Free;
   UninstallAnimator.Free;
   BuildAnimator.Free;
@@ -1023,6 +1087,7 @@ begin
   BackupAnimator.Free;
   RestoreAnimator.Free;
   TaskbarList := nil;
+  FreeAndNil(OverlayIcon);
 
   // at this point no tms.exe should be running anymore
   if Relaunch then

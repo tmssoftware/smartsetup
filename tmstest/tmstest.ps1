@@ -35,6 +35,11 @@ function Get-TestFromGUIAutomation {
     return $testsToRunParam
 }
 
+if ($openFailedFiles) {
+    &"$PSScriptRoot/util/util.open-failed.ps1"
+    Exit 0
+}
+
 if ($openEditor) {
     code "$PSScriptRoot/tmstest.code-workspace"
     Exit 0
@@ -109,23 +114,6 @@ foreach ($test in $tests) {
         
     $testDir = "$tmsTestRootDir\tmp-run\$($test.Directory.Name)"
 
-    if ($openFailedFiles) {
-        if (Test-Path -Path "$testDir\ok.txt") { continue }
-        if ($opened -lt 5) {
-            Write-Output "Opening test results for $($test.Directory.Name)."
-            $logPath = "$testDir\output2.log"
-            if (Test-Path -Path $logPath) {
-                $opened++
-                Start-Process -FilePath $logPath
-                Start-Process -FilePath $testDir
-            }
-        }
-        else {
-            Write-Output "Maximum number of opened log files reached."
-        }
-        continue
-    }
-
     $percent = ($index / $tests.Length) * 100
     Write-Progress -Activity "Running tests" -Status "Test $($index) of $($tests.Length)." -PercentComplete $percent -CurrentOperation "$($test.Name)"
     Write-Host "Running test: $($test.Name)"  -NoNewline -ForegroundColor Cyan
@@ -154,6 +142,8 @@ foreach ($test in $tests) {
             finally {
                 Stop-Transcript | Out-Null
             }
+            Write-Output "`n$([Uri]::new((Join-Path $testDir 'Logs\tms.log.html')).AbsoluteUri)" >> "$testDir\output2.log"
+
             $successfulTests += $test.Name
             Write-Output "Ok" > "$testDir\ok.txt"
             Write-Host " -> OK" -ForegroundColor Green
@@ -163,6 +153,7 @@ foreach ($test in $tests) {
             Write-Host " -> FAILED" -ForegroundColor Red
             #Only show the exception if we are running a single test. If not, the output can be too verbose.
             Write-Output $_.Exception.Message >> "$testDir\output2.log"
+            Write-Output "`n$([Uri]::new((Join-Path $testDir 'Logs\tms.log.html')).AbsoluteUri)" >> "$testDir\output2.log"
             if ($IsSingleTest) { Write-Host "Error executing test script: $($_.Exception.Message)" }
             $failedTests += $test.Name
             continue

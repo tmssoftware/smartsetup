@@ -17,6 +17,7 @@ assert ProgressBar.Position < 100
 ## it needs to refresh the list, which will unselect the products
 wait 5000
 call lvproducts.SelectAll
+wait btnInstall.Enabled
 click btnInstall
 wait OutputMemo.Text ~ Build finished. Elapsed time
 wait 1000

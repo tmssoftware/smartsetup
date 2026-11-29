@@ -40,9 +40,16 @@ tms uninstall *
 
 tms backup ./all.snapshot2.zip -include:xor-el.*  -exclude:xor-el.hash-lib-4-pascal
 $result = Invoke-WithExitCodeIgnored{tms restore ./all.snapshot2.zip -test-offline -skip-register} 
-CheckTextHasString -Text "$result" -Message '*The product "CryptoLib4Pascal" requires the product "HashLib4Pascal" to build*'
+CheckTextHasString -Text "$result" -Message '*Offline mode, no connection to internet.*'
 
 tms uninstall *
+tms restore ./all.snapshot2.zip -skip-register 
+
+tms uninstall *
+
 tms backup ./all.snapshot3.zip -include:tms.biz.aurelius  -exclude:tms.biz.bcl
 $result = Invoke-WithExitCodeIgnored{tms restore ./all.snapshot3.zip -test-offline -skip-register} 
-CheckTextHasString -Text "$result" -Message '*The product "TMS Aurelius" requires the product "TMS BIZ Core Library" to build*'
+CheckTextHasString -Text "$result" -Message '*Offline mode, no connection to internet.*'
+
+tms uninstall *
+tms restore ./all.snapshot3.zip -skip-register

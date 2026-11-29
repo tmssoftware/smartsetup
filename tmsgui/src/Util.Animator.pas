@@ -81,6 +81,12 @@ begin
         DoStart;
       end;
       Timer.Enabled := NestedLevel > 0;
+      if NestedLevel = 1 then //do a tick when it starts. Delphi's ttimer waits until the interval to tick.
+      try
+        Tick(Timer);
+      except
+        // The animator is already started and consistent; if the first frame fails, the timer ticks will retry it.
+      end;
     end);
 end;
 

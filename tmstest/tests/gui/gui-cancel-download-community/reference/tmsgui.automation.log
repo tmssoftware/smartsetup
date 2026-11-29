@@ -12,6 +12,7 @@ assert: "$before > $nowUTC" is true
 assert: "ProgressBar.Position < 100" is true
 wait: 5000 milliseconds
 call: "MainForm.lvproducts.SelectAll"
+wait: condition btnInstall.Enabled 
 click: "MainForm.btnInstall"
 wait: condition OutputMemo.Text ~ Build finished. Elapsed time
 wait: 1000 milliseconds
