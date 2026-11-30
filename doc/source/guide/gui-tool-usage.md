@@ -13,7 +13,12 @@ If the working folder is not initialized, it will first ask you what servers you
 
 {{#image}}tmsgui-welcome-dialog.png{{/image}}
 
-Here, you can choose if you want to manage **tms** products, if you want to manage products from the **community** server, or both.
+Here, you can choose if you want to manage **tms** products, if you want to manage products from the **community** server, both or none.
+
+{{#Note}}
+If you don't select any server, you can still work offline. This can be useful in a machine without internet connection, where you can restore a backup and install it.
+{{/Note}}
+
 
 If you enable the tms server, you will get another dialog asking you for the credentials:
 
@@ -23,29 +28,31 @@ And then you should arrive at the main view:
 
 {{#image}}tmsgui-main-screen.png{{/image}}
 
-- **Search box**: type to find the product you want to install. Press Ctrl+E to move the focus to it.
-- **Filter pane**: select whether to see all available products, or only installed ones.
-- **Product list**: a list of all products installed or available. Press Ctrl+A to select all the products in the list. The selection is kept when the list is refreshed or filtered.
-- **Status column**: shows if a product is outdated and/or pinned.
-- **Server selection box**: this box is only visible if there is more than one active server, and it allows filtering the results by server.
-- **Details panel**: shows information about the selected products. See [Details panel](#details-panel).
-- **Output tab**: shows the output of the current command-line being executed. For long-running commands like installing and building, you can switch to it to follow the progress of the execution.
-- **Status bar**: at the bottom of the main window, the GUI displays the current working folder, and the current Smart Setup version. Click the working folder to switch to another folder.
-
-The toolbar has these buttons:
-
-- **Configure**: opens a menu with:
-  - **Common settings**: opens the [Settings dialog](#settings).
-  - **TMS credentials**: asks for new credentials. Equivalent to the [tms credentials](xref:SmartSetup.Command.Credentials) command.
-  - **Open config file**: creates (if missing) and opens the YAML configuration file. Equivalent to the [tms config](xref:SmartSetup.Command.Config) command.
+At the top, we have the toolbar:
 - **Install**: downloads and installs the selected products. Equivalent to the [tms install](xref:SmartSetup.Command.Install) command.
 - **Uninstall**: uninstalls the selected products. Equivalent to the [tms uninstall](xref:SmartSetup.Command.Uninstall) command.
-- **Build**: opens a menu with **Full build** and **Partial build**, to rebuild the selected products. If no products are selected, rebuilds everything. Equivalent to the [tms build](xref:SmartSetup.Command.Build) `-full` and [tms build](xref:SmartSetup.Command.Build) commands.
-- **Refresh**: reloads the product list.
+- **Build**: by default, it does a full build of the selected products. You can right click it and select **Partial Build** if you prefer to build only what has changed. Equivalent to the [tms build](xref:SmartSetup.Command.Build) `-full` and [tms build](xref:SmartSetup.Command.Build) commands.
+- **Refresh**: reloads the product list. You will likely not need to press this button since we refresh automatically.
 - **Backup**: creates a backup file. See [Backup and restore](#backup-and-restore).
 - **Restore**: restores products from a backup or snapshot file. See [Backup and restore](#backup-and-restore).
 - **SBOM**: generates SBOM files for the selected products. Equivalent to the [tms sbom-generate](xref:SmartSetup.Command.SbomGenerate) command. When it finishes, it shows the files that were created, and you can regenerate the ones that were skipped because they already existed.
 - **Doctor**: runs [tms doctor](xref:SmartSetup.Doctor) in a console window, where you choose whether you want to only diagnose, confirm each fix, or apply all fixes automatically.
+- **Configure**: opens a menu with:
+  - **Common settings**: opens the [Settings dialog](#settings).
+  - **TMS credentials**: asks for new credentials. Equivalent to the [tms credentials](xref:SmartSetup.Command.Credentials) command.
+  - **Open config file**: creates (if missing) and opens the YAML configuration file. Equivalent to the [tms config](xref:SmartSetup.Command.Config) command.
+
+Just below the toolbar, we have the selection pane. From left to right:
+- **Search box**: type to find the product you want to install. **Note** You don't need to have the focus in the search box to type. You can just type while you are focused in the main grid, and the search box will fill anyway.
+- **Filter pane**: select whether to see all available products, or only installed ones.
+- **Server selection box**: this box allows filtering the results by server, if there is more than one available. Clicking in the label will send you to the configuration place where you can select which servers to use.
+
+After the selection pane, we can see:
+- **Product list**: a list of all products installed or available. Press Ctrl+A to select all the products in the list. The selection is kept when the list is refreshed or filtered.
+- **Details panel**: shows information about the selected products. See [Details panel](#details-panel).
+- **Output tab**: shows the output of the current command-line being executed. For long-running commands like installing and building, you can switch to it to follow the progress of the execution.
+- **Status bar**: at the bottom of the main window, the GUI displays the current working folder, and the current Smart Setup version. Click the working folder to switch to another folder.
+
 
 While a command is running, a spinning indicator shows in the toolbar, and the progress is also shown in the taskbar button. You can press **Cancel** to stop it.
 
@@ -72,15 +79,19 @@ The **Backup** button creates a backup file with [tms backup](xref:SmartSetup.Co
 The **Restore** button restores a backup file (`.snapshot.zip`) or a snapshot file (`.snapshot.yaml`) with [tms restore](xref:SmartSetup.Command.Restore). You can choose whether to register the products in the IDE, and either restore all the products in the file or select the ones you want. The list shows, for each product, whether it will be restored from the backup file or downloaded from its server.
 
 ## Errors
-When there are errors, an error pane will show:
+When there are errors, an error pane will show at the bottom:
 
 {{#image}}tmsgui-errors.png{{/image}}
 
-If you click on the messages in the error pane, it will show more detailed information about the particular error. You can also double-click a message to see its details, or open the HTML log of the command.
+The error pane contains a history of both successful and unsuccessful operations, with the latest at the top. Operations that had errors will have a red cross at the left. At the right, there are two buttons see the details of the command, or open the HTML log with the full information of what happened.
+
+{{#Note}}
+By default, the error pane shows up **only if there is any error**, to avoid uncluttering the interface. But at any time, you can grab the bar above the progress bar and move it up, to reveal the log of actions, even if there was no error.
+{{/Note}}
 
 ## Working offline
 
-The welcome screen that shows when the working folder is not initialized has a **Cancel** button to close the app without initializing the folder. If you disable all servers, SmartSetup works offline with the products you already have.
+The welcome screen that shows when the working folder is not initialized has a **Cancel** button to close the app without initializing the folder. If you disable all servers, SmartSetup works offline with the products you already have. You can also go to the "Server" section of the configuration and unselect them all.
 
 ## Versioning
 
