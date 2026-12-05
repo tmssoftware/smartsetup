@@ -69,9 +69,9 @@ unit ZSTDLib;
 {$LINK 'lib\Win64\zstd_compress_superblock.o'}
 {$LINK 'lib\Win64\zstd_double_fast.o'}
 
-{$LINK 'lib\Win64\zstd_v05.o'}
-{$LINK 'lib\Win64\zstd_v06.o'}
-{$LINK 'lib\Win64\zstd_v07.o'}
+{.$LINK 'lib\Win64\zstd_v05.o'}
+{.$LINK 'lib\Win64\zstd_v06.o'}
+{.$LINK 'lib\Win64\zstd_v07.o'}
 {$LINK 'lib\Win64\zstd_preSplit.o'}
 {$ENDIF}
 
@@ -1162,6 +1162,9 @@ procedure HUF_readCTable; external;
 procedure ZSTDMT_updateCParams_whileCompressing; external;
 procedure ZSTDMT_compressStream_generic; external;
 procedure ZSTDMT_nextInputSizeHint; external;
+procedure ZSTDMT_isFrameEnded; external;
+procedure ZSTDMT_waitForPendingJobs; external;
+procedure ZSTD_createDDict_advanced_internal; external;
 procedure ZSTDMT_createCCtx_advanced; external;
 procedure ZSTDMT_initCStream_internal; external;
 procedure HIST_countFast_wksp; external;

@@ -15,12 +15,14 @@ But as we are compiling directly without import lib, those __impl_ symbols cause
 (and if we define them in our sources they will crash still, as they won't be in the same address as they are in kernel32.lib)
 
 So we need to disable them.
-1. Download zstd-version.tar.zst from https://github.com/facebook/zstd/releases/  
-2. Extract it at `R:\zstd\src`
-3. Edit `R:\zstd\src\build\cmake\CMakeLists.txt`
-4. Search for
+1. mkdir `r:\zstd\src`
+2. git clone https://github.com/meta/zstd.git
+3. cd zstd
+4. git checkout v1.whatever
+5. Edit `R:\zstd\src\zstd\build\cmake\CMakeModules\ZstdOptions.cmake`
+6. Search for
 ```cmake
-# Always hide XXHash symbols
+# Set global definitions
 add_definitions(-DXXH_NAMESPACE=ZSTD_)
 ```
 and add
@@ -44,7 +46,7 @@ launch msys2 ucrt64 from start menu. See https://www.msys2.org/docs/environments
 ```shell
 pacman -S --needed base-devel mingw-w64-ucrt-x86_64-toolchain
 pacman -S --needed cmake
-cd /r/zstd/src/build/cmake/
+cd /r/zstd/src/zstd/build/cmake/
 mkdir release-build
 cd release-build
 cmake -LH ..
@@ -55,12 +57,12 @@ make
 check after cmake .. that it says:
 ```
 -- Setting build type to 'Release' as none was specified.
--- ZSTD_LEGACY_SUPPORT defined!
+-- ZSTD_LEGACY_SUPPORT disabled
 -- ZSTD_MULTITHREAD_SUPPORT is enabled
 ```
 
 ## Getting the .o files
-In windows explorer, go to R:\zstd\src\build\cmake\release-build\lib and open libzstd.a with 7zip
+In windows explorer, go to R:\zstd\src\zstd\build\cmake\release-build\lib and open libzstd.a with 7zip
 Delete the files in smartsetup\common\src\Compression\ZSTD.pas\lib\Win64 and copy the new ones.
 open powershell
 ```shell
