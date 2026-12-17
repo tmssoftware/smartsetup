@@ -171,7 +171,7 @@ paths:
   # Smart setup by default doesn't pass the library path in the user's machine to the compiler, to avoid errors due to broken
   # library paths. Use this only when you need some component like fmxlinux which is not a smart-setup dependency and not something that comes built-in in delphi.
   search paths to preserve:
-    # - *fmxlinux*
+    # - '*fmxlinux*'
 
   # this is similar to "extra library paths" above (and all the comments also apply here), but this path will only be added when compiling
   # with msbuild. "extra library paths" will be added when compiling with msbuild, but also registered in Rad Studio. Entries here won't be registered.
