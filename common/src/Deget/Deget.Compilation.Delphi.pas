@@ -1151,7 +1151,7 @@ end;
 
 // Copies all values and subkeys from Src into Dst. RelKey is the path of Src relative to the root we are copying,
 // and it is used to decide which values to filter.
-procedure CopyRegTree(const Src, Dst: HKEY; const RelKey: string; const IDEName: TIDEName);
+procedure CopyRegTree(const Src, Dst: HKEY; const RelKey: string; const IDEName: TIDEName; const SamDesired: REGSAM);
 var
   SubKeyCount, MaxSubKeyLen, ValueCount, MaxValueNameLen, MaxValueLen: DWORD;
   NameLen, DataLen, ValueType: DWORD;
@@ -1215,11 +1215,11 @@ begin
     var SubRelKey := Name;
     if RelKey <> '' then SubRelKey := RelKey + '\' + Name;
 
-    CheckReg(RegOpenKeyEx(Src, PChar(Name), 0, KEY_READ, SrcSub), 'opening registry key', SubRelKey);
+    CheckReg(RegOpenKeyEx(Src, PChar(Name), 0, SamDesired, SrcSub), 'opening registry key', SubRelKey);
     try
       CheckReg(RegCreateKeyEx(Dst, PChar(Name), 0, nil, REG_OPTION_NON_VOLATILE, KEY_WRITE, nil, DstSub, nil), 'creating registry key', SubRelKey);
       try
-        CopyRegTree(SrcSub, DstSub, SubRelKey, IDEName);
+        CopyRegTree(SrcSub, DstSub, SubRelKey, IDEName, SamDesired);
       finally
         RegCloseKey(DstSub);
       end;
@@ -1245,35 +1245,43 @@ begin
 
   var SrcHKLM: HKEY;
   //bds is a 32-bit app, so its HKLM keys are in the 32-bit view (WOW6432Node).
-  CheckReg(RegOpenKeyEx(HKEY_LOCAL_MACHINE, PChar(SrcKey), 0, KEY_READ or KEY_WOW64_32KEY, SrcHKLM), 'opening registry key', 'HKLM\' + SrcKey);
-  try
-    var Dst: HKEY;
-    CheckReg(RegCreateKeyEx(HKEY_CURRENT_USER, PChar(DstKey), 0, nil, REG_OPTION_NON_VOLATILE, KEY_WRITE, nil, Dst, nil), 'creating registry key', 'HKCU\' + DstKey);
+  var OpenResult := RegOpenKeyEx(HKEY_LOCAL_MACHINE, PChar(SrcKey), 0, KEY_READ or KEY_WOW64_32KEY, SrcHKLM);
+  if OpenResult = ERROR_SUCCESS then
+  begin
     try
-      CopyRegTree(SrcHKLM, Dst, '', IDEName);
+      var Dst: HKEY;
+      CheckReg(RegCreateKeyEx(HKEY_CURRENT_USER, PChar(DstKey), 0, nil, REG_OPTION_NON_VOLATILE, KEY_WRITE, nil, Dst, nil), 'creating registry key', 'HKCU\' + DstKey);
+      try
+        CopyRegTree(SrcHKLM, Dst, '', IDEName, KEY_READ or KEY_WOW64_32KEY);
+      finally
+        RegCloseKey(Dst);
+      end;
     finally
-      RegCloseKey(Dst);
+      RegCloseKey(SrcHKLM);
     end;
-  finally
-    RegCloseKey(SrcHKLM);
-  end;
+    Logger.Info('Disabled unneeded packages.');
+  end
+  else Logger.Trace('Skipped disabling unneeded packages. Can''t open "HKLM\' + SrcKey + '": ' + SysErrorMessage(OpenResult));
 
   // Copy also PlatformSDKs. Delphi doesn't copy it, and if we don't, it will search for android sdks at the default locations.
   var SrcPlatformsSDKs: HKEY;
   //bds is a 32-bit app, so its HKLM keys are in the 32-bit view (WOW6432Node).
-  CheckReg(RegOpenKeyEx(HKEY_CURRENT_USER, PChar(SrcKey + '\PlatformSDKs'), 0, KEY_READ, SrcPlatformsSDKs), 'opening registry key', 'HKLM\' + SrcKey);
-  try
-    var Dst: HKEY;
-    CheckReg(RegCreateKeyEx(HKEY_CURRENT_USER, PChar(DstKey + '\PlatformSDKs'), 0, nil, REG_OPTION_NON_VOLATILE, KEY_WRITE, nil, Dst, nil), 'creating registry key', 'HKCU\' + DstKey);
+  OpenResult := RegOpenKeyEx(HKEY_CURRENT_USER, PChar(SrcKey + '\PlatformSDKs'), 0, KEY_READ or KEY_WOW64_32KEY, SrcPlatformsSDKs);
+  if OpenResult = ERROR_SUCCESS then
+  begin
     try
-      CopyRegTree(SrcPlatformsSDKs, Dst, '', IDEName);
+      var Dst: HKEY;
+      CheckReg(RegCreateKeyEx(HKEY_CURRENT_USER, PChar(DstKey + '\PlatformSDKs'), 0, nil, REG_OPTION_NON_VOLATILE, KEY_WRITE, nil, Dst, nil), 'creating registry key', 'HKCU\' + DstKey);
+      try
+        CopyRegTree(SrcPlatformsSDKs, Dst, '', IDEName, KEY_READ or KEY_WOW64_32KEY);
+      finally
+        RegCloseKey(Dst);
+      end;
     finally
-      RegCloseKey(Dst);
+      RegCloseKey(SrcPlatformsSDKs);
     end;
-  finally
-    RegCloseKey(SrcPlatformsSDKs);
-  end;
-
+  end
+  else Logger.Trace('Skipped copying PlatformSDKs. Can''t open "HKCU\' + SrcKey + '\PlatformSDKs": ' + SysErrorMessage(OpenResult));
 end;
 
 procedure TBdsCompiler.DoCompile(const ProjectFile: string;
@@ -1295,7 +1303,12 @@ begin
       //var RegEntry := RegEntryRoot + '\' + GuidToStringN(TGUID.NewGuid);
       var RegEntry := RegEntryRoot;   //adding a GUI will generate always a different folder in AppData
       try
-        PickIDEPackages(Settings.TargetPlatform.IDEInfo.IDEName, RegEntry);
+        try
+          PickIDEPackages(Settings.TargetPlatform.IDEInfo.IDEName, RegEntry);
+        except on ex: Exception do
+          //Disabling the packages is best effort. If it fails, we still try to compile.
+          Logger.Trace('Error preparing the temporary IDE registry, compiling anyway. ' + ex.Message);
+        end;
         if not ExecuteCommand(
            QuoteCmd(BdsBuild) + ' ' + BuildBdsParameters(Settings, ErrFile, RegEntry) + ' "' + ProjectFile + '"',
            '', DummyOutput, Env) then HasErrors :=true;

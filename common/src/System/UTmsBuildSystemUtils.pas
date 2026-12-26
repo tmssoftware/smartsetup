@@ -1,7 +1,7 @@
 unit UTmsBuildSystemUtils;
 {$i ../tmscommon.inc}
 interface
-uses SysUtils, Classes,
+uses SysUtils, Classes, Threading,
 {$IFDEF POSIX}
     Posix.UniStd, Posix.Stdio,
 {$ENDIF}
@@ -57,6 +57,8 @@ function IsLinkedFolder(const Folder: string): boolean;
 /// </summary>
 procedure CheckWinApi(const Success: boolean; const FunctionName: string);
 {$ENDIF}
+
+function GetErrorMessages(const ex: Exception): string;
 
 
 type
@@ -830,6 +832,21 @@ begin
   Move(Hash[8], Result.D4[0], 8);
 end;
 
+function GetErrorMessages(const ex: Exception): string;
+begin
+  Result := ex.Message;
+
+  if ex is EAggregateException then
+  begin
+    var aggex := ex as EAggregateException;
+    for var i := 0 to aggex.Count - 1 do
+    begin
+      Result := Result + ' \ ' + GetErrorMessages(aggex.InnerExceptions[i]);
+    end;
+  end;
+
+  if ex.InnerException <> nil then Result := Result + ' | ' + GetErrorMessages(ex.InnerException);
+end;
 
 initialization
   CreateDirLock := TObject.Create;

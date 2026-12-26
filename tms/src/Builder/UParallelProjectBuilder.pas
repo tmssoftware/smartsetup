@@ -46,7 +46,7 @@ type
   end;
 
 implementation
-uses ULogger, UMultiLogger, UDefines, UConfigKeys, UCoreTypes, UParallelDependencies,
+uses ULogger, UMultiLogger, UDefines, UConfigKeys, UCoreTypes, UParallelDependencies, UTmsBuildSystemUtils,
      UBuildSummary, Deget.IDEInfo, Deget.DelphiInfo, Megafolders.Manager, IOUtils, Deget.IDETypes;
 
 { TDelphiBuilder }
@@ -395,7 +395,7 @@ begin
         Logger.Error('Error building project "' + BuildInfo.Project.Project.Application.NameAndVersion
                     + '" in IDE ' + IDEId[BuildInfo.IDE.Name]
                     + ' in Platform ' + PlatformId[BuildInfo.Platform.Name]
-                    + ': ' + ex.Message);
+                    + ': ' + GetErrorMessages(ex));
       end;
     end;
     Logger.FinishSection(TMessageType.Build, not BuildInfo.Platform.Ok);
